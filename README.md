@@ -1,9 +1,28 @@
-!!! WARNING: THIS SOFTWARE MAY USE YOUR KEYBOARD AND MOUSE !!!
-(But only for good purposes 😍😍)
+# ⚠️ IMPORTANT NOTICE
 
-This code was written by AI and checked by a human 10 times, so you don't have to worry.
+> [!WARNING]
+> **THIS SOFTWARE MAY CONTROL YOUR KEYBOARD AND MOUSE!**
+>
+> Don't worry, though — it's only for good purposes! 😍❤️
 
-All dependencies are listed in the description below:
+This project was written with the help of AI and **reviewed by a human 10 times**, so everything has been carefully checked.
 
-python --version          # request Python 3.9+ (Windows)
+---
+
+## 📦 Dependencies & Installation
+
+**Requirements:** Python 3.9 or newer (Windows).
+
+### 1. Check your Python version
+```bash
+python --version
+```
+
+### 2. Install required dependencies
+```bash
 pip install pynput
+```
+
+---
+
+<sub>Made with LOVE and Farsovich.</sub>

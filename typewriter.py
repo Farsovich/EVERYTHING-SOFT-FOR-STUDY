@@ -1,18 +1,18 @@
 #!/usr/bin/env python3
-"""Имитирует настоящие нажатия клавиш в активном окне.
+"""Simulates real key presses in the active window.
 
-Запуск:
-    python typewriter.py "Привет, мир!"
-    python typewriter.py            # спросит текст в консоли
+Usage:
+    python typewriter.py "Hello, world!"
+    python typewriter.py            # prompts for the text in the console
 
-Как работает:
-    1. Показывается обратный отсчёт (по умолчанию 7 секунд).
-    2. Пока он идёт — переключитесь в окно, куда нужно печатать.
-    3. После отсчёта каждый символ отправляется в систему
-       как реальное нажатие клавиши с паузой 0.2 секунды.
-    4. Esc — аварийная остановка.
+How it works:
+    1. A countdown is shown (7 seconds by default).
+    2. While it runs, switch to the window you want to type into.
+    3. After the countdown, every character is sent to the system
+       as a real key press with a 0.2 second pause.
+    4. Esc stops typing immediately.
 
-Требуется пакет: pip install pynput
+Requires: pip install pynput
 """
 
 import argparse
@@ -22,7 +22,7 @@ import time
 
 
 def setup_stdout() -> None:
-    """UTF-8 в консоли, чтобы кириллица не падала на Windows."""
+    """Use UTF-8 in the console so non-ASCII text does not fail on Windows."""
     try:
         sys.stdout.reconfigure(encoding="utf-8")
     except (AttributeError, ValueError):
@@ -31,40 +31,40 @@ def setup_stdout() -> None:
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="Имитирует посимвольный ввод текста в активном окне."
+        description="Types text character by character into the active window."
     )
     parser.add_argument(
         "text",
         nargs="*",
-        help="Текст для ввода. Если не указан, скрипт спросит его в консоли.",
+        help="Text to type. If omitted, the script prompts for it.",
     )
     parser.add_argument(
         "-d",
         "--delay",
         type=float,
         default=0.2,
-        help="Пауза между нажатиями в секундах (по умолчанию 0.2).",
+        help="Pause between key presses in seconds (default: 0.2).",
     )
     parser.add_argument(
         "-s",
         "--start",
         type=int,
         default=7,
-        help="Обратный отсчёт перед вводом в секундах (по умолчанию 7).",
+        help="Countdown before typing starts in seconds (default: 7).",
     )
     parser.add_argument(
         "-e",
         "--enter",
         action="store_true",
-        help="Нажать Enter после ввода текста.",
+        help="Press Enter after typing the text.",
     )
     return parser.parse_args()
 
 
 def countdown(seconds: int, abort: threading.Event) -> None:
-    """Обратный отсчёт в одной строке, прерывается по Esc."""
+    """Single-line countdown that can be cancelled with Esc."""
     for remaining in range(seconds, 0, -1):
-        sys.stdout.write(f"\rПечать начнётся через {remaining} с...   ")
+        sys.stdout.write(f"\rTyping starts in {remaining}s...   ")
         sys.stdout.flush()
         deadline = time.monotonic() + 1.0
         while time.monotonic() < deadline:
@@ -76,7 +76,7 @@ def countdown(seconds: int, abort: threading.Event) -> None:
 
 
 def press_char(kb, key_enum, char: str) -> None:
-    """Отправляет один символ как нажатие клавиши."""
+    """Sends a single character as a key press."""
     if char in ("\n", "\r"):
         kb.press(key_enum.enter)
         kb.release(key_enum.enter)
@@ -88,7 +88,7 @@ def press_char(kb, key_enum, char: str) -> None:
 
 
 def type_text(kb, key_enum, text: str, delay: float, abort: threading.Event) -> None:
-    """Поочерёдно «нажимает» клавиши с заданной паузой."""
+    """Presses the keys one by one with the given pause between them."""
     for char in text:
         if abort.is_set():
             raise KeyboardInterrupt
@@ -103,19 +103,19 @@ def main() -> None:
     text = " ".join(args.text)
     if not text:
         try:
-            text = input("Введите текст для печати: ")
+            text = input("Enter the text to type: ")
         except (EOFError, KeyboardInterrupt):
-            sys.exit("\nОтменено.")
+            sys.exit("\nCancelled.")
 
     if args.delay < 0:
-        sys.exit("Ошибка: --delay не может быть отрицательным.")
+        sys.exit("Error: --delay cannot be negative.")
     if args.start < 0:
-        sys.exit("Ошибка: --start не может быть отрицательным.")
+        sys.exit("Error: --start cannot be negative.")
 
     try:
         from pynput.keyboard import Controller, Key, Listener
     except ImportError:
-        sys.exit("Нужен пакет pynput. Установите: pip install pynput")
+        sys.exit("pynput is required. Install it with: pip install pynput")
 
     abort = threading.Event()
 
@@ -127,7 +127,7 @@ def main() -> None:
     listener.start()
 
     try:
-        print("Переключитесь в окно, куда нужно печатать. Esc — остановить.")
+        print("Switch to the window you want to type into. Esc stops it.")
         countdown(args.start, abort)
 
         kb = Controller()
@@ -137,9 +137,9 @@ def main() -> None:
             kb.press(Key.enter)
             kb.release(Key.enter)
 
-        print("Готово.")
+        print("Done.")
     except KeyboardInterrupt:
-        print("\nОстановлено.")
+        print("\nStopped.")
     finally:
         listener.stop()
 
